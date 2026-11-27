@@ -12,13 +12,15 @@
     WindowState="Maximized"
     mc:Ignorable="d">
 
-    <Grid Margin="20">
+    <TabControl Margin="20">
+        <TabItem Header="Bibliotecă">
+            <Grid Margin="8">
 
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="2*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
         <!--  Search Bar  -->
         <StackPanel
@@ -132,8 +134,46 @@
 
             </StackPanel>
 
-        </StackPanel>
+                </StackPanel>
+            </Grid>
+        </TabItem>
 
-    </Grid>
+        <TabItem Header="Asistent bibliotecă">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Margin="0,0,0,12">
+                    <TextBlock FontSize="20" FontWeight="SemiBold" Text="Întreabă despre cărțile din bibliotecă" />
+                    <TextBlock Margin="0,4,0,0" Foreground="DimGray"
+                               Text="Asistent local, gratuit și fără API sau model generativ. Caută direct în SQLite după autor, disponibilitate, preț și gen." />
+                </StackPanel>
+
+                <ListBox Grid.Row="1" ItemsSource="{Binding ChatMessages}"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Margin="4" Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <DockPanel Grid.Row="2" Margin="0,12,0,0">
+                    <Button Width="110" Height="36" Margin="8,0,0,0" DockPanel.Dock="Right"
+                            Command="{Binding SendChatMessageCommand}" Content="Trimite" />
+                    <TextBox Height="36" Padding="8,6"
+                             Text="{Binding ChatQuestion, UpdateSourceTrigger=PropertyChanged}"
+                             VerticalContentAlignment="Center">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding SendChatMessageCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </DockPanel>
+            </Grid>
+        </TabItem>
+    </TabControl>
 
 </Window>

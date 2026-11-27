@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Data;
 using Microsoft.Data.Sqlite;
 using System.Windows.Controls;
+using Library.Services;
 
 namespace Library.ViewModels
 {
@@ -22,6 +23,8 @@ namespace Library.ViewModels
         private BookModel _selectedBook;
         private ObservableCollection<BookModel> _books;
         private ICollectionView _booksView;
+        private string _chatQuestion = string.Empty;
+        private readonly BookChatbotService _chatbotService;
 
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -152,13 +155,52 @@ namespace Library.ViewModels
         public ICommand AddBookCommand { get; set; }//comanda care se execută când utilizatorul apasă un buton pentru a adăuga o carte
         public ICommand DeleteBookCommand { get; set; }
         public ICommand EditBookCommand { get; set; }
+        public ICommand SendChatMessageCommand { get; set; }
+        public ObservableCollection<string> ChatMessages { get; } = new();
+
+        public string ChatQuestion
+        {
+            get => _chatQuestion;
+            set
+            {
+                if (_chatQuestion != value)
+                {
+                    _chatQuestion = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ChatQuestion)));
+                }
+            }
+        }
 
         public MainWindowViewModel()
         {
+            _chatbotService = new BookChatbotService(connectionString);
             AddBookCommand = new RelayCommand(AddBookCommandExecute);
             DeleteBookCommand = new RelayCommand(DeleteBookCommandExecute);
             EditBookCommand = new RelayCommand(EditBookCommandExecute);
+            SendChatMessageCommand = new RelayCommand(SendChatMessage);
+            ChatMessages.Add("Asistent: Bună! Întreabă-mă despre cărțile din bibliotecă.");
             LoadBooks();
+        }
+
+        private void SendChatMessage()
+        {
+            if (string.IsNullOrWhiteSpace(ChatQuestion))
+            {
+                return;
+            }
+
+            var question = ChatQuestion.Trim();
+            ChatMessages.Add($"Tu: {question}");
+            ChatQuestion = string.Empty;
+
+            try
+            {
+                ChatMessages.Add($"Asistent: {_chatbotService.Answer(question)}");
+            }
+            catch (SqliteException)
+            {
+                ChatMessages.Add("Asistent: Nu am putut accesa baza de date SQLite. Verifică dacă biblioteca este disponibilă.");
+            }
         }
 
         // funcția de filtrare: verifică dacă titlul, autorul sau genul conțin textul căutat
