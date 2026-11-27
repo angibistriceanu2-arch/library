@@ -1,14 +1,5 @@
-﻿using Library.ViewModels;
-using System.Text;
+using Library.ViewModels;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Library
 {
@@ -22,8 +13,18 @@ namespace Library
             InitializeComponent();
 
             DataContext = new MainWindowViewModel();
+        }
 
-
+        private void OpenAiChat_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainWindowViewModel viewModel)
+            {
+                var chatWindow = new ChatWindow(viewModel.Books)
+                {
+                    Owner = this
+                };
+                chatWindow.ShowDialog();
+            }
         }
     }
 }
