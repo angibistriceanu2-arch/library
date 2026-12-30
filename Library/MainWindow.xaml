@@ -132,7 +132,6 @@
             <Grid Grid.Row="1" Margin="0,0,0,22">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.2*" />
-                    <ColumnDefinition Width="1.2*" />
                     <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
 
@@ -146,14 +145,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="1" Margin="0,0,12,0" Padding="18,15" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12">
-                    <StackPanel>
-                        <TextBlock Text="ASISTENT PERSONAL" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="Bold" />
-                        <TextBlock Margin="0,7,0,0" Text="Idei pentru următoarea lectură" Foreground="{StaticResource InkBrush}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="2" Padding="18,15" Background="#EAF2ED" CornerRadius="12">
+                <Border Grid.Column="1" Padding="18,15" Background="#EAF2ED" CornerRadius="12">
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Un mic pont" Foreground="#347A67" FontSize="10" FontWeight="Bold" />
                         <TextBlock Margin="0,5,0,0"
