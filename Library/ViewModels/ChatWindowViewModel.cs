@@ -53,7 +53,7 @@ namespace Library.ViewModels
             }
         }
 
-        public string StatusMessage => _isSending ? "AI răspunde..." : "Răspunsurile sunt generate pe baza catalogului.";
+        public string StatusMessage => _isSending ? "AI răspunde..." : "Poți pune întrebări despre catalog sau în afara lui.";
 
         public ChatWindowViewModel(IEnumerable<BookModel> books)
         {
@@ -62,7 +62,7 @@ namespace Library.ViewModels
             Messages.Add(new ChatMessage(
                 "Asistent AI",
                 "assistant",
-                "Bună! Întreabă-mă despre titlurile, autorii, genurile, prețurile sau disponibilitatea cărților din catalog."));
+                "Bună! Te pot ajuta atât cu cărțile din catalog, cât și cu întrebări generale."));
         }
 
         private async Task SendMessageAsync()

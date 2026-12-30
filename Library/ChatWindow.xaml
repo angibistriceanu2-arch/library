@@ -40,7 +40,7 @@
                 </Border>
                 <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="Asistentul bibliotecii" Foreground="White" FontSize="16" FontWeight="Bold" />
-                    <TextBlock Margin="0,3,0,0" Text="Întreabă despre cărțile din colecția ta." Foreground="#C3D3CD" FontSize="11" />
+                    <TextBlock Margin="0,3,0,0" Text="Întrebări despre catalog și nu numai." Foreground="#C3D3CD" FontSize="11" />
                 </StackPanel>
             </Grid>
         </Border>
