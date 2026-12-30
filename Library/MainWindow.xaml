@@ -12,6 +12,10 @@
     WindowState="Maximized"
     mc:Ignorable="d">
 
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+
     <Grid Margin="20">
 
         <Grid.RowDefinitions>
@@ -43,6 +47,7 @@
             x:Name="BooksListView"
             Grid.Row="1"
             ItemsSource="{Binding BooksView}"
+            MouseDoubleClick="BooksListView_MouseDoubleClick"
             SelectedItem="{Binding SelectedBook}">
 
             <ListView.View>
@@ -138,6 +143,67 @@
             </StackPanel>
 
         </StackPanel>
+
+        <Border
+            Grid.RowSpan="3"
+            Width="400"
+            Padding="24"
+            HorizontalAlignment="Right"
+            Background="White"
+            BorderBrush="#D0D7DE"
+            BorderThickness="1"
+            Visibility="{Binding IsSummaryPanelOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" Opacity="0.2" ShadowDepth="0" />
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Text="Rezumatul cărții" />
+                    <Button
+                        Grid.Column="1"
+                        Padding="10,5"
+                        HorizontalAlignment="Right"
+                        Command="{Binding CloseSummaryPanelCommand}"
+                        Content="Închide" />
+                </Grid>
+
+                <TextBlock
+                    Grid.Row="1"
+                    Margin="0,0,0,8"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    Text="{Binding SummaryBook.Title}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    Grid.Row="2"
+                    Margin="0,0,0,16"
+                    Foreground="Gray"
+                    Text="{Binding SummaryStatus}"
+                    TextWrapping="Wrap" />
+                <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                    <TextBlock
+                        FontSize="14"
+                        LineHeight="22"
+                        Text="{Binding SummaryText}"
+                        TextWrapping="Wrap" />
+                </ScrollViewer>
+            </Grid>
+        </Border>
 
     </Grid>
 

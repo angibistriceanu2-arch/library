@@ -25,13 +25,6 @@ namespace Library.Services
             IReadOnlyCollection<ChatMessage> conversation,
             CancellationToken cancellationToken = default)
         {
-            var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-            if (string.IsNullOrWhiteSpace(apiKey))
-            {
-                throw new InvalidOperationException(
-                    "Variabila de mediu OPENAI_API_KEY nu este configurată. Adaug-o în Windows și repornește aplicația.");
-            }
-
             var bookContext = string.Join(
                 Environment.NewLine,
                 books.Select(book =>
@@ -56,6 +49,44 @@ namespace Library.Services
                 role = message.Role,
                 content = message.Content
             }));
+
+            return await SendChatCompletionAsync(messages, cancellationToken);
+        }
+
+        public async Task<string> GetBookSummaryAsync(
+            BookModel book,
+            CancellationToken cancellationToken = default)
+        {
+            var messages = new List<object>
+            {
+                new
+                {
+                    role = "system",
+                    content = "Scrie în limba română un rezumat concis al cărții solicitate. " +
+                              "Dacă nu poți identifica în mod fiabil cartea sau conținutul ei doar din informațiile furnizate, " +
+                              "spune clar acest lucru și nu inventa detalii."
+                },
+                new
+                {
+                    role = "user",
+                    content = $"Generează un rezumat pentru cartea „{book.Title}”, de {book.Author}. " +
+                              $"Gen: {book.Genre}."
+                }
+            };
+
+            return await SendChatCompletionAsync(messages, cancellationToken);
+        }
+
+        private static async Task<string> SendChatCompletionAsync(
+            List<object> messages,
+            CancellationToken cancellationToken)
+        {
+            var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                throw new InvalidOperationException(
+                    "Variabila de mediu OPENAI_API_KEY nu este configurată. Adaug-o în Windows și repornește aplicația.");
+            }
 
             using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);

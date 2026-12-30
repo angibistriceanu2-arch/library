@@ -6,6 +6,9 @@ using System.Windows.Input;
 using System.Windows.Data;
 using Microsoft.Data.Sqlite;
 using System.Windows.Controls;
+using Library.Services;
+using System.Net.Http;
+using System.Text.Json;
 
 namespace Library.ViewModels
 {
@@ -22,6 +25,12 @@ namespace Library.ViewModels
         private BookModel _selectedBook;
         private ObservableCollection<BookModel> _books;
         private ICollectionView _booksView;
+        private readonly OpenAiChatService _chatService = new OpenAiChatService();
+        private BookModel? _summaryBook;
+        private string _summaryText = string.Empty;
+        private string _summaryStatus = string.Empty;
+        private bool _isSummaryLoading;
+        private bool _isSummaryPanelOpen;
 
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -152,12 +161,80 @@ namespace Library.ViewModels
         public ICommand AddBookCommand { get; set; }//comanda care se execută când utilizatorul apasă un buton pentru a adăuga o carte
         public ICommand DeleteBookCommand { get; set; }
         public ICommand EditBookCommand { get; set; }
+        public ICommand CloseSummaryPanelCommand { get; }
+
+        public BookModel? SummaryBook
+        {
+            get => _summaryBook;
+            private set
+            {
+                if (_summaryBook != value)
+                {
+                    _summaryBook = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SummaryBook)));
+                }
+            }
+        }
+
+        public string SummaryText
+        {
+            get => _summaryText;
+            private set
+            {
+                if (_summaryText != value)
+                {
+                    _summaryText = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SummaryText)));
+                }
+            }
+        }
+
+        public string SummaryStatus
+        {
+            get => _summaryStatus;
+            private set
+            {
+                if (_summaryStatus != value)
+                {
+                    _summaryStatus = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SummaryStatus)));
+                }
+            }
+        }
+
+        public bool IsSummaryLoading
+        {
+            get => _isSummaryLoading;
+            private set
+            {
+                if (_isSummaryLoading != value)
+                {
+                    _isSummaryLoading = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSummaryLoading)));
+                }
+            }
+        }
+
+        public bool IsSummaryPanelOpen
+        {
+            get => _isSummaryPanelOpen;
+            private set
+            {
+                if (_isSummaryPanelOpen != value)
+                {
+                    _isSummaryPanelOpen = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSummaryPanelOpen)));
+                }
+            }
+        }
 
         public MainWindowViewModel()
         {
             AddBookCommand = new RelayCommand(AddBookCommandExecute);
             DeleteBookCommand = new RelayCommand(DeleteBookCommandExecute);
             EditBookCommand = new RelayCommand(EditBookCommandExecute);
+            CloseSummaryPanelCommand = new RelayCommand(() => IsSummaryPanelOpen = false);
+            EnsureSummaryColumn();
             LoadBooks();
         }
 
@@ -199,9 +276,82 @@ namespace Library.ViewModels
                     Genre = Convert.ToString(reader["GENRE"]),
                     Price = Convert.ToDecimal(reader["PRICE"]),
                     IsAvailable = Convert.ToBoolean(reader["IS_AVAILABLE"]),
-
+                    Summary = reader["SUMMARY"] == DBNull.Value ? null : Convert.ToString(reader["SUMMARY"]),
                 });
             }
+        }
+
+        private void EnsureSummaryColumn()
+        {
+            using var connection = new SqliteConnection(connectionString);
+            connection.Open();
+
+            using var command = new SqliteCommand("PRAGMA table_info(BOOKS)", connection);
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                if (string.Equals(Convert.ToString(reader["name"]), "SUMMARY", StringComparison.OrdinalIgnoreCase))
+                    return;
+            }
+
+            reader.Close();
+            using var alterCommand = new SqliteCommand("ALTER TABLE BOOKS ADD COLUMN SUMMARY TEXT", connection);
+            alterCommand.ExecuteNonQuery();
+        }
+
+        public async Task OpenBookSummaryAsync(BookModel book)
+        {
+            if (IsSummaryLoading)
+                return;
+
+            SummaryBook = book;
+            SummaryText = book.Summary ?? string.Empty;
+            IsSummaryPanelOpen = true;
+
+            if (!string.IsNullOrWhiteSpace(book.Summary))
+            {
+                SummaryStatus = "Rezumat salvat în bibliotecă.";
+                return;
+            }
+
+            IsSummaryLoading = true;
+            SummaryStatus = "Se generează rezumatul cu AI...";
+
+            try
+            {
+                var summary = await _chatService.GetBookSummaryAsync(book);
+                SaveBookSummary(book, summary);
+                book.Summary = summary;
+                SummaryText = summary;
+                SummaryStatus = "Rezumat generat și salvat în bibliotecă.";
+            }
+            catch (Exception exception) when (
+                exception is InvalidOperationException ||
+                exception is HttpRequestException ||
+                exception is TaskCanceledException ||
+                exception is JsonException ||
+                exception is SqliteException)
+            {
+                SummaryStatus = $"Nu s-a putut genera sau salva rezumatul: {exception.Message}";
+            }
+            finally
+            {
+                IsSummaryLoading = false;
+            }
+        }
+
+        private void SaveBookSummary(BookModel book, string summary)
+        {
+            using var connection = new SqliteConnection(connectionString);
+            connection.Open();
+
+            using var command = new SqliteCommand(
+                "UPDATE BOOKS SET SUMMARY = $summary WHERE BOOK_ID = $id",
+                connection);
+            command.Parameters.AddWithValue("$summary", summary);
+            command.Parameters.AddWithValue("$id", book.BookId);
+            if (command.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("Cartea nu mai există în baza de date; rezumatul nu a fost salvat.");
         }
 
         public void AddBook()// metodă care adaugă o nouă carte în baza de date
@@ -242,7 +392,8 @@ namespace Library.ViewModels
                                   AUTHOR = $author,
                                   GENRE = $genre,
                                   PRICE = $price,
-                                  IS_AVAILABLE = $isAvailable
+                                  IS_AVAILABLE = $isAvailable,
+                                  SUMMARY = NULL
                               WHERE BOOK_ID = $id";
 
             using var command = new SqliteCommand(query, connection);

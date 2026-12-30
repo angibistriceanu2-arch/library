@@ -1,5 +1,7 @@
 using Library.ViewModels;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Library
 {
@@ -24,6 +26,19 @@ namespace Library
                     Owner = this
                 };
                 chatWindow.ShowDialog();
+            }
+        }
+
+        private async void BooksListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            var item = ItemsControl.ContainerFromElement(
+                BooksListView,
+                e.OriginalSource as DependencyObject) as ListViewItem;
+
+            if (item?.DataContext is Library.Models.BookModel book &&
+                DataContext is MainWindowViewModel viewModel)
+            {
+                await viewModel.OpenBookSummaryAsync(book);
             }
         }
     }
